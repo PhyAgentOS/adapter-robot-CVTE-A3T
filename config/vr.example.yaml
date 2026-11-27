@@ -1,0 +1,40 @@
+# VR 遥操参数模板（验收第 13、14 项）。
+#
+# 状态：VR 遥操按项目方意见暂缓（2026-11-26），本文件先保留模板，验收报告中第 13 项标"阻塞"。
+# 现场设备：Quest 3；VR 端代码在公司 GitLab。
+#
+# 参数来源与标定方法要求（第 14 项）：
+#   mdh      由 assets/urdf/carm_a3t.urdf 推导（scripts/urdf_to_mdh.py），与 URDF 正运动学误差 2.4e-12 m；
+#            URDF 与控制器正运动学在 4 台控制器各 21 组姿态下误差 ≤ 0.011 mm / 0.0013°（docs/mdh.md）
+#   rotation 手柄坐标系到底座坐标系的旋转，接入 VR 后现场标定
+#   scale    手柄位移到末端位移的缩放，接入 VR 后现场标定
+#   t_ee     工具点相对法兰的外参，需另行标定。注意：卷尺测得的指尖位置只用于安全核算，不作为 t_ee
+
+robot: cvte_a3t
+
+mdh:                       # Modified DH（Craig），单位 rad / m；由 scripts/urdf_to_mdh.py 生成，推导与验证见 docs/mdh.md
+  alpha: [0.0, -1.570800, 0.0, 0.0, -1.570796, 1.570796]
+  a: [0.0, 0.0, 0.350000, 0.253620, 0.078500, 0.0]
+  d: [0.157000, 0.0, 0.0, 0.0, 0.0, 0.0]
+  theta_offset: [0.0, 3.141593, 2.824800, 0.316764, 1.570796, -1.570800]
+  flange_offset_z: 0.0465  # frame 6 -> 法兰（tool0）沿 z 的平移
+
+rotation_controller_to_base:
+  format: matrix3x3        # 或 quaternion_wxyz
+  value: [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+
+scale:
+  translation: 1.0
+
+gripper:                   # Forge gripper 语义：两指总开口（m）
+  closed: 0.0
+  open: 0.077              # 控制器末端配置上限
+
+t_ee:                      # 工具点相对法兰（gripper_base 坐标系）
+  translation: [0.0, 0.0, 0.0]
+  rotation_wxyz: [1.0, 0.0, 0.0, 0.0]
+
+meta:
+  calibrated_at: ""
+  operator: ""
+  notes: "VR 暂缓；rotation、scale、t_ee 未标定"

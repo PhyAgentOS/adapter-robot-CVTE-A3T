@@ -1,0 +1,35 @@
+# A3-T 驱动配置示例：复制为 config/robot.yaml（不入库）后按现场修改。
+# 也可以在命令行用 --ip / --role / --control-mode 覆盖。
+robot:
+  ip: "10.42.0.104"        # 控制器地址。现场：从臂 103（左）/ 104（右），主臂 102（左）/ 101（右）
+  port: 8090
+  role: follower           # follower：接收命令；master：主臂，不下发任何运动命令（拖动遥操用 control_mode: teach）
+  connect_timeout: 3.0     # s
+
+  # keep：不改控制器的控制模式（持久设置，其他项目依赖它）
+  # 其余选项连接时切换（先 task_stop，再切换并确认），断开时恢复原模式：
+  #   从臂 position / mit；
+  #   主臂 teach：拖动模式（状态显示 CURRENT），人手可直接拖动，与 lerobot-a3 主臂遥操的做法一致
+  control_mode: keep
+
+  rate_hz: 50              # track_joint 流式下发频率
+  max_joint_speed: 2.0     # rad/s，正常跟随时目标的最大变化速率（硬件上限 J1/J2 4.2、J3–J6 3.1 rad/s）
+  approach_speed: 0.3      # rad/s，首次命令或目标大跳变时的逼近速率
+  approach_trigger: 0.2    # rad，目标与当前下发值相差超过它就进入逼近
+  approach_tolerance: 0.02 # rad，逼近收敛阈值
+  limit_margin: 0.05       # rad，在控制器限位基础上的内缩
+
+  # 现场安全范围：关节命令裁剪到 (控制器限位 - limit_margin) ∩ safe_limits
+  #   site        默认。用 constants.SAFE_LIMITS_DEG（2026-11-26 A3T 现场确认，真机第 8 项和仿真 sweep 共用）：
+  #               J1 -30~30，J2 75~95，J3 -90~-55，J4 20~85，J5 -60~60，J6 -90~90（deg）
+  #   controller  不另加范围，只用控制器限位（换了安装环境、尚未重新确认安全范围时不要用）
+  #   也可以按关节改写（deg），没写的关节沿用 site，例如：
+  #     safe_limits:
+  #       joint2: [70, 105]
+  # 臂启动时若已在范围外，驱动不会主动拉回，该关节只接受朝范围内的命令。
+  safe_limits: site
+
+  gripper_max: null        # m，两指总开口上限；null 表示读取控制器末端配置（现场为 0.077）
+  gripper_tau: 10.0        # N，MIT 模式下夹爪走 set_eeff 时使用
+  gripper_send_hz: 20.0    # MIT 模式下夹爪命令最高频率
+  gripper_deadband: 0.0005 # m

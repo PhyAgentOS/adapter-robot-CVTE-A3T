@@ -1,0 +1,36 @@
+# 仿真录像：mujoco（输出观察相机图像）+ joint_sweep + video_writer
+#
+# 录制 sim_basic_motion 的关节 sweep，作为验收要求的 MuJoCo 仿真视频。
+# 范围按 lerobot-a3 的关节行程和工作面高度推导（constants.SIM_SWEEP_LIMITS_DEG），夹爪能下到台面附近；
+# 20 deg/s、每段 ≥ 3 s；碰撞已启用，过程中出现任何接触都判失败。全程约 2.5 分钟。
+# 运行（在本目录）：
+#   MUJOCO_GL=egl PATH="$PWD/../../../.venv/bin:$PATH" env -u PYTHONPATH dora run dataflow.video.yaml
+# 视频写入 recordings/sim/<日期>_sim_work_sweep/overview.mp4；sweep 结果写入
+# validation_output/sim_sweep_dora_video.jsonl。video_writer 到时退出后，用 Ctrl-C 结束。
+
+nodes:
+  - id: mujoco
+    path: mujoco_sim
+    args: --config simulator_video.yaml
+    inputs:
+      tick: dora/timer/millis/20
+      action: joint_sweep/action
+    outputs:
+      - proprio_state
+      - sim_status
+      - image/overview
+
+  - id: joint_sweep
+    path: python
+    args: -u joint_sweep.py --output validation_output/sim_sweep_dora_video.jsonl --limits work --speed 20
+    inputs:
+      tick: dora/timer/millis/20
+      state: mujoco/proprio_state
+    outputs:
+      - action
+
+  - id: video
+    path: python
+    args: -u video_writer.py --tag sim_work_sweep --camera overview --seconds 170
+    inputs:
+      image: mujoco/image/overview

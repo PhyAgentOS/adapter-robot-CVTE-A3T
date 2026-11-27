@@ -1,0 +1,33 @@
+# Dora 节点测试（验收第 10 项）：真机版本，从臂 104
+#
+# 前提：推理已停止、网页控制台已关闭、现场有人守急停、从臂周围清空。
+# 动作：HOME 附近 ±0.05 rad 正弦，10 s；驱动先以 0.3 rad/s 慢速逼近起点。
+#
+# 运行（在本目录）：
+#   PATH="$PWD/../../.venv/bin:$PATH" env -u PYTHONPATH dora run dataflow.real.yaml
+# 结束用 Ctrl-C；驱动不下使能，臂停在原位。
+
+nodes:
+  - id: robot
+    path: robot-cvte-a3t
+    args: run --role follower --ip 10.42.0.104
+    inputs:
+      tick: dora/timer/millis/20
+      action: action_source/action
+    outputs:
+      - state
+
+  - id: action_source
+    path: python
+    args: -u ../03_workflows/sim_basic_motion/test_action_source.py --seconds 10 --amplitude 0.05
+    inputs:
+      tick: dora/timer/millis/20
+      state: robot/state
+    outputs:
+      - action
+
+  - id: state_print
+    path: python
+    args: -u state_print.py --every 1.0
+    inputs:
+      state: robot/state

@@ -1,0 +1,59 @@
+# 同构控制离线验证：模拟主臂 -> 从臂（FakeCArm）+ MuJoCo 同时跟随（不接硬件）
+#
+# 跟随范围与真机同构遥操相同：控制器限位内缩 0.05 rad（从臂驱动 --safe-limits controller，
+# safety_clip --limits controller），主臂能到的姿态从臂都跟随。
+#
+# 运行（在本目录）：
+#   MUJOCO_GL=egl PATH="$PWD/../../../.venv/bin:$PATH" env -u PYTHONPATH dora run dataflow.fake.yaml
+#   python compare_homomorphic.py validation_output/homomorphic_fake.jsonl
+# recorder 在 --seconds 后退出，其余节点用 Ctrl-C 结束。
+
+nodes:
+  - id: master
+    path: python
+    args: -u master_trajectory.py --seconds 15
+    inputs:
+      tick: dora/timer/millis/20
+    outputs:
+      - state
+
+  - id: follower
+    path: robot-cvte-a3t
+    args: run --fake --role follower --safe-limits controller --control-mode mit --approach-once --max-joint-speed 3.0
+    inputs:
+      tick: dora/timer/millis/20
+      master_state: master/state
+    outputs:
+      - state
+
+  - id: safety_clip
+    path: python
+    args: -u safety_clip.py --limits controller
+    inputs:
+      state: master/state
+    outputs:
+      - master_state
+
+  - id: mujoco
+    path: mujoco_sim
+    args: --config ../sim_basic_motion/simulator.yaml
+    inputs:
+      tick: dora/timer/millis/20
+      robot_0/master_state: safety_clip/master_state
+    outputs:
+      - proprio_state
+      - sim_status
+
+  - id: sim_viewer   # 可选：在桌面窗口实时显示仿真从臂；终端没有 DISPLAY 时只打印提示
+    path: python
+    args: -u sim_viewer.py
+    inputs:
+      state: mujoco/proprio_state
+
+  - id: recorder
+    path: python
+    args: -u state_recorder.py --output validation_output/homomorphic_fake.jsonl --seconds 22
+    inputs:
+      master: master/state
+      follower: follower/state
+      sim: mujoco/proprio_state

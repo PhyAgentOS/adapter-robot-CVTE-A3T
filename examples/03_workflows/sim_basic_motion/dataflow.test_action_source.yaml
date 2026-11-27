@@ -1,0 +1,35 @@
+# 验收 SKILL 的默认入口：test_action_source -> mujoco（验收第 10、11 项）
+#
+# test_action_source 以 50 Hz 发完整 JointCommand（HOME 附近的正弦摆动 + 夹爪开合），
+# mujoco 回传 proprio_state，state_print 每秒打印一次。
+# Forge 2.x 的 mujoco_sim 直接接收 JointCommand，不再需要中间的 task_robot 节点。
+#
+# 运行（在本目录）：
+#   PATH="$PWD/../../../.venv/bin:$PATH" env -u PYTHONPATH dora run dataflow.test_action_source.yaml
+# test_action_source 跑完 --seconds 秒后退出，mujoco 仍在运行，用 Ctrl-C 结束。
+
+nodes:
+  - id: test_action_source
+    path: python
+    args: -u test_action_source.py --seconds 20 --amplitude 0.2
+    inputs:
+      tick: dora/timer/millis/20
+      state: mujoco/proprio_state
+    outputs:
+      - action
+
+  - id: mujoco
+    path: mujoco_sim
+    args: --config simulator.yaml
+    inputs:
+      tick: dora/timer/millis/20
+      action: test_action_source/action
+    outputs:
+      - proprio_state
+      - sim_status
+
+  - id: state_print
+    path: python
+    args: -u ../../02_dora_tests/state_print.py --every 1.0
+    inputs:
+      state: mujoco/proprio_state
