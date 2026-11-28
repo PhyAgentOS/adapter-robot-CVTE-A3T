@@ -6,7 +6,7 @@
 - SDK 与 Dora 测试；
 - 端到端 workflow。
 
-开发规范以《Robot接入手册》为准，验收以《Robots接入验收》为准，逐项证据见 [`docs/validation.md`](docs/validation.md)。
+开发规范以《Robot接入手册》为准，验收以《Robots接入验收》为准，逐项证据见 [`docs/validation.md`](docs/validation.md)，验收报告见 [`docs/acceptance_report.md`](docs/acceptance_report.md)。
 
 > **状态（2026-11-26）**
 >

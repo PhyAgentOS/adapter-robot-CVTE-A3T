@@ -39,3 +39,7 @@
 - 厂商文件（模型、图纸、手册）按项目决定不随仓库公开，仓库只保留获取链接（`assets/README.md`、`THIRD_PARTY_NOTICES.md`）。
 - 仿真 sweep 改用按 lerobot-a3 关节行程和工作面最低点推导的范围（`SIM_SWEEP_LIMITS_DEG`，`scripts/derive_sim_sweep_range.py`），夹爪能下到台面附近；
   离线 sweep 也改为平滑插值；计划在"归零"不落在 HOME 时补一段回 HOME（真机计划不受影响，已核对）；重录仿真视频。
+
+### 2026-11-28：验收报告
+
+- 新增 `docs/acceptance_report.md`：按《Robots接入验收》的 15 项清单逐项给出结论和证据；在提交 `72225ef` 的干净副本上重跑了全部离线检查，真机项引用 2026-11-26、27 的记录。总体状态 blocked（第 13 项 VR 暂缓，第 14 项 rotation、scale、t_ee 待 VR 标定）。
