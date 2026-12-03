@@ -1,0 +1,13 @@
+# 现场相机配置示例：复制为 config/cameras.yaml（不入库）后填写序列号。
+# 序列号可用 lsusb 确认相机在线后，用 pyorbbecsdk 的 query_devices 查询。
+# required: true 的相机打不开时，录像脚本直接报错退出。
+cameras:
+  top:          # 顶部相机，Gemini 335
+    serial: "<TOP_SERIAL>"
+    required: true
+  wrist_left:   # 左腕相机，Gemini 305
+    serial: "<WRIST_LEFT_SERIAL>"
+    required: false
+  wrist_right:  # 右腕相机，Gemini 305
+    serial: "<WRIST_RIGHT_SERIAL>"
+    required: false

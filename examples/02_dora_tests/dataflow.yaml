@@ -1,0 +1,37 @@
+# Dora 节点测试（验收第 10 项）：不接硬件版本
+#
+# 节点：
+#   robot          robot-cvte-a3t run --fake，Forge robot 节点 + FakeCArm
+#                  tick -> state；action -> set_command -> 50 Hz track_joint 流
+#   action_source  HOME 附近的小幅正弦 JointCommand（±0.05 rad），10 s 后停止
+#   state_print    每秒打印一次 robot/state，并统计频率
+#
+# 运行（在本目录）：
+#   PATH="$PWD/../../.venv/bin:$PATH" env -u PYTHONPATH dora run dataflow.yaml
+# action_source 结束后其余节点继续运行，用 Ctrl-C 结束。
+# 真机版本见 dataflow.real.yaml。
+
+nodes:
+  - id: robot
+    path: robot-cvte-a3t
+    args: run --fake --role follower
+    inputs:
+      tick: dora/timer/millis/20
+      action: action_source/action
+    outputs:
+      - state
+
+  - id: action_source
+    path: python
+    args: -u ../03_workflows/sim_basic_motion/test_action_source.py --seconds 10 --amplitude 0.05
+    inputs:
+      tick: dora/timer/millis/20
+      state: robot/state
+    outputs:
+      - action
+
+  - id: state_print
+    path: python
+    args: -u state_print.py --every 1.0
+    inputs:
+      state: robot/state

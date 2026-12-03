@@ -1,0 +1,64 @@
+{
+  "input": "homomorphic_fake.jsonl",
+  "sources": {
+    "follower": 1101,
+    "master": 1101,
+    "sim": 1101
+  },
+  "reference": "master 裁剪到从臂跟随范围（controller）",
+  "master_outside_limits_fraction": 0.0,
+  "follower": {
+    "lag_ms": 40,
+    "joint_err_rad_all": {
+      "n": 1070,
+      "median": 0.00034,
+      "p95": 0.00067,
+      "max": 0.00419
+    },
+    "joint_err_rad_rest": {
+      "n": 347,
+      "median": 0.0,
+      "p95": 0.0,
+      "max": 0.00055
+    },
+    "joint_err_rad_moving": {
+      "n": 723,
+      "median": 0.00042,
+      "p95": 0.00077,
+      "max": 0.00419
+    },
+    "gripper_err_m": {
+      "n": 1070,
+      "median": 0.00029,
+      "p95": 0.00047,
+      "max": 0.0009
+    }
+  },
+  "sim": {
+    "lag_ms": 80,
+    "joint_err_rad_all": {
+      "n": 1070,
+      "median": 0.00156,
+      "p95": 0.00271,
+      "max": 0.0045
+    },
+    "joint_err_rad_rest": {
+      "n": 345,
+      "median": 0.0,
+      "p95": 1e-05,
+      "max": 0.00176
+    },
+    "joint_err_rad_moving": {
+      "n": 725,
+      "median": 0.00202,
+      "p95": 0.00274,
+      "max": 0.0045
+    },
+    "gripper_err_m": {
+      "n": 1070,
+      "median": 0.00038,
+      "p95": 0.00125,
+      "max": 0.0013
+    }
+  }
+}

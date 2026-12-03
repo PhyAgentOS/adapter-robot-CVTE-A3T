@@ -1,0 +1,21 @@
+<mujoco model="cvte_a3t_scene">
+  <!-- 由 scripts/urdf_to_mjcf.py 生成，勿手改 -->
+  <include file="cvte_a3t.xml"/>
+  <statistic center="0.25 0 0.3" extent="0.9"/>
+  <visual>
+    <headlight diffuse="0.6 0.6 0.6" ambient="0.3 0.3 0.3" specular="0 0 0"/>
+    <global azimuth="140" elevation="-25" offwidth="1280" offheight="720"/>
+  </visual>
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1="0.35 0.45 0.6" rgb2="0 0 0" width="512" height="3072"/>
+    <texture name="grid" type="2d" builtin="checker" rgb1="0.2 0.3 0.4" rgb2="0.1 0.2 0.3" width="512" height="512" mark="edge" markrgb="0.8 0.8 0.8"/>
+    <material name="grid" texture="grid" texrepeat="6 6" reflectance="0.15"/>
+  </asset>
+  <worldbody>
+    <light pos="0 0 2.5" dir="0 0 -1" directional="true"/>
+    <geom name="floor" type="plane" size="2 2 0.05" material="grid" contype="1" conaffinity="1"/>
+    <!-- 观察相机：对准底座上方 0.4 m 的空 body，整条臂入镜（录仿真视频用） -->
+    <body name="camera_target" pos="0.1 0 0.4"/>
+    <camera name="overview" mode="targetbody" target="camera_target" pos="1.15 -0.95 0.85"/>
+  </worldbody>
+</mujoco>

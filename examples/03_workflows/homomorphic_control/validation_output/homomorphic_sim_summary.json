@@ -1,0 +1,36 @@
+{
+  "input": "homomorphic_sim.jsonl",
+  "sources": {
+    "master": 3000,
+    "sim": 3000
+  },
+  "reference": "master 裁剪到从臂跟随范围（controller）",
+  "master_outside_limits_fraction": 0.0,
+  "sim": {
+    "lag_ms": 80,
+    "joint_err_rad_all": {
+      "n": 2969,
+      "median": 0.00087,
+      "p95": 0.0182,
+      "max": 0.10824
+    },
+    "joint_err_rad_rest": {
+      "n": 1423,
+      "median": 0.00015,
+      "p95": 0.00155,
+      "max": 0.10434
+    },
+    "joint_err_rad_moving": {
+      "n": 1546,
+      "median": 0.00454,
+      "p95": 0.02986,
+      "max": 0.10824
+    },
+    "gripper_err_m": {
+      "n": 2969,
+      "median": 0.0,
+      "p95": 7e-05,
+      "max": 0.01314
+    }
+  }
+}

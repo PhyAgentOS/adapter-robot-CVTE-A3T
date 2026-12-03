@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "robots-cvte-a3t"
+version = "0.1.0"
+description = "Forge/Dora robot adapter for the CVTE A3-T 6-DOF arm with gripper."
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "Apache-2.0" }
+dependencies = [
+  # Forge 2.x / Dora 1.x 基线：dora-rs 与 dora CLI/daemon 都是 1.0.1
+  "dora-rs>=1.0.1,<1.1",
+  "forge-msgs>=2.1.0,<3",
+  "forge-robot>=2.0.0,<3",
+  "numpy>=2.0",
+  "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+# 厂商 SDK pycarm（包名 carm）不在 PyPI，PyPI 上的 pycarm 是无关的同名包。
+# 安装：uv pip install /path/to/pycarm   （cvte-robotics/pycarm 提交 126fbbe，版本 0.1.20260731）
+test = ["pytest>=8"]
+# 离线生成 GLB 及检查：python scripts/mjcf_to_glb.py
+tools = ["trimesh>=4", "pygltflib>=1.16"]
+# 仿真：mujoco_sim 2.0.2（operator-simulator-mujoco 发布的 wheel）会带入 mujoco-core 4.0.1
+# 相机录像：pyorbbecsdk2==2.1.2，用 --no-deps 安装（其依赖里有 pygame、av 等无关包）
+
+[project.scripts]
+robot-cvte-a3t = "robots_cvte_a3t.main:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

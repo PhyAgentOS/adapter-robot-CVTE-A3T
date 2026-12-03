@@ -1,0 +1,38 @@
+# 仿真基础动作：全关节 sweep（验收第 7 项；第 11 项的仿真部分）
+#
+# 节点：
+#   mujoco       operator-simulator-mujoco 的 mujoco_sim（2.0.2），配置见 simulator.yaml
+#   joint_sweep  逐关节 最小 -> 最大 -> 归零，范围按 lerobot-a3 的关节行程和工作面高度推导
+#                （constants.SIM_SWEEP_LIMITS_DEG，夹爪能下到台面附近），20 deg/s；
+#                夹爪 0 -> 最大 -> 0；碰撞已启用，出现接触即失败。--limits safe 可改用真机第 8 项的安全范围
+#   state_print  每秒打印一次 proprio_state
+#
+# 运行（在本目录；python 和 mujoco_sim 都取自仓库 .venv）：
+#   PATH="$PWD/../../../.venv/bin:$PATH" env -u PYTHONPATH dora run dataflow.example.yaml
+# 结果写入 validation_output/sim_sweep_dora.jsonl。sweep 结束后 mujoco 仍在运行，用 Ctrl-C 结束。
+
+nodes:
+  - id: mujoco
+    path: mujoco_sim
+    args: --config simulator.yaml
+    inputs:
+      tick: dora/timer/millis/20
+      action: joint_sweep/action
+    outputs:
+      - proprio_state
+      - sim_status
+
+  - id: joint_sweep
+    path: python
+    args: -u joint_sweep.py --output validation_output/sim_sweep_dora.jsonl --limits work --speed 20
+    inputs:
+      tick: dora/timer/millis/20
+      state: mujoco/proprio_state
+    outputs:
+      - action
+
+  - id: state_print
+    path: python
+    args: -u ../../02_dora_tests/state_print.py --every 2.0
+    inputs:
+      state: mujoco/proprio_state

@@ -1,0 +1,34 @@
+# 真机基础动作（验收第 11 项真机部分）：test_action_source -> robot（从臂 104）
+#
+# 与 sim_basic_motion/dataflow.test_action_source.yaml 使用同一个动作源节点，
+# 只是把 mujoco 换成真机驱动，并把幅值降到 ±0.1 rad、持续 15 s。
+#
+# 前提：推理已停止、网页控制台已关闭、现场有人守急停、从臂周围清空。
+# 运行（在本目录，同时用 scripts/record_cameras.py 录像）：
+#   PATH="$PWD/../../../.venv/bin:$PATH" env -u PYTHONPATH dora run dataflow.real.yaml
+# 结束用 Ctrl-C；驱动不下使能，臂停在原位。
+
+nodes:
+  - id: robot
+    path: robot-cvte-a3t
+    args: run --role follower --ip 10.42.0.104
+    inputs:
+      tick: dora/timer/millis/20
+      action: test_action_source/action
+    outputs:
+      - state
+
+  - id: test_action_source
+    path: python
+    args: -u ../sim_basic_motion/test_action_source.py --seconds 15 --amplitude 0.1
+    inputs:
+      tick: dora/timer/millis/20
+      state: robot/state
+    outputs:
+      - action
+
+  - id: state_print
+    path: python
+    args: -u ../../02_dora_tests/state_print.py --every 1.0
+    inputs:
+      state: robot/state

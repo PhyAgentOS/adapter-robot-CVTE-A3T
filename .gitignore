@@ -1,0 +1,38 @@
+# 厂商原始文件：只在本地保存，不入库（见 vendor/README.md）
+vendor/
+
+# 厂商 URDF 和网格的副本，以及由网格导出的 GLB：按项目决定不随仓库公开，获取链接见 assets/README.md
+# 目录本身要保留（验收路径检查要求它们存在），所以只放行各目录下的 README.md
+assets/urdf/*
+!assets/urdf/README.md
+assets/meshes/*
+!assets/meshes/README.md
+assets/glb/*.glb
+
+# Python 环境、缓存与打包输出
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+dist/
+build/
+
+# Dora 运行日志（dora run 在当前目录生成 out/）
+out/
+**/out/
+*.log
+
+# 同构控制的原始逐帧记录（每次数 MB），只在测试主机保留；仓库只放 *_summary.json
+examples/03_workflows/homomorphic_control/validation_output/*.jsonl
+
+# 现场配置（从 *.example.yaml 复制后修改，含设备序列号等现场信息）
+config/robot.yaml
+config/cameras.yaml
+
+# 奥比中光 SDK 的运行日志（含相机序列号），在运行录像脚本的目录下自动生成
+Log/
+
+# 现场录像（交到 Robots清单，不进仓库）；只保留目录说明
+recordings/*
+!recordings/README.md

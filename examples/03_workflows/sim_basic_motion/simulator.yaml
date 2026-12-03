@@ -1,0 +1,43 @@
+# operator-simulator-mujoco（mujoco_sim 2.0.2）配置：CVTE A3-T 6 轴 + 夹爪
+#
+# - 模型：assets/mjcf/scene.xml，由 scripts/urdf_to_mjcf.py 从厂商 URDF 生成，执行器为 position。
+# - 关节单位 radians；夹爪为两指总开口，单位 meters（两个手指关节位移之和）。
+# - 启动和 reset_scene 后都处于 HOME 位姿 [0, 90, -60, 55, 0, 0] deg。
+# - control_hz 必须与 dataflow 中 mujoco 的 tick 一致（50 Hz -> dora/timer/millis/20）。
+
+model_path: ../../../assets/mjcf/scene.xml
+control_hz: 50
+
+initial_state:
+  joint_positions:
+    joint1: 0.0
+    joint2: 1.5707963
+    joint3: -1.0471976
+    joint4: 0.9599311
+    joint5: 0.0
+    joint6: 0.0
+
+joints:
+  - { name: joint1, mode: position, unit: radians }
+  - { name: joint2, mode: position, unit: radians }
+  - { name: joint3, mode: position, unit: radians }
+  - { name: joint4, mode: position, unit: radians }
+  - { name: joint5, mode: position, unit: radians }
+  - { name: joint6, mode: position, unit: radians }
+  - name: gripper
+    mode: prismatic
+    unit: meters
+    state_from_joints: [gripper_right_joint, gripper_left_joint]
+    state_expr: sum
+
+robots:
+  - id: robot_0
+    joints: [joint1, joint2, joint3, joint4, joint5, joint6, gripper]
+    joint_to_actuator:
+      joint1: joint1
+      joint2: joint2
+      joint3: joint3
+      joint4: joint4
+      joint5: joint5
+      joint6: joint6
+      gripper: gripper

@@ -1,0 +1,71 @@
+# 同构控制真机（验收第 12 项）：主臂 101（右）-> 从臂 104（右）+ MuJoCo 同时跟随
+#
+# 主臂：不下发任何运动命令；连接后切到拖动模式（--control-mode teach），用手拖动；
+#       结束（Ctrl-C）时驱动恢复原模式。与 lerobot-a3 主臂遥操的做法一致。启动瞬间请扶住主臂把手。
+#
+# 前提：
+#   - 推理程序已停止，网页控制台已关闭，101/104 没有其他程序连接；
+#   - 现场有人守急停，从臂周围清空；
+#   - 从臂跟随设置与 lerobot-a3 遥操一致：
+#       MIT 模式（--control-mode mit，断开时恢复原模式；位置模式端到端滞后约 220 ms，MIT 约 84 ms）；
+#       只在启动对齐时以 0.3 rad/s 逼近一次（--approach-once），之后按 3 rad/s 上限跟随。
+#
+# 跟随范围：与主臂自身限位一致，即控制器限位内缩 0.05 rad。
+#   - 真机从臂：驱动 --safe-limits controller；仿真从臂：safety_clip --limits controller，两者相同；
+#   - 不再裁到现场安全范围（那个范围只用于程序自动下发的动作），所以从臂能到达台面、纸箱、相邻臂附近：
+#     拖动主臂的人要看着从臂，避免碰撞；仿真里臂碰到台面会被挡住，可以作为提示。
+#
+# 运行（在本目录，同时用 scripts/record_cameras.py 录像）：
+#   MUJOCO_GL=egl PATH="$PWD/../../../.venv/bin:$PATH" env -u PYTHONPATH dora run dataflow.real.yaml
+#   python compare_homomorphic.py validation_output/homomorphic_real.jsonl
+# 结束用 Ctrl-C；驱动 disconnect 时不下使能，臂停在原位。
+
+nodes:
+  - id: master
+    path: robot-cvte-a3t
+    args: run --role master --ip 10.42.0.101 --control-mode teach
+    inputs:
+      tick: dora/timer/millis/20
+    outputs:
+      - state
+
+  - id: follower
+    path: robot-cvte-a3t
+    args: run --role follower --ip 10.42.0.104 --safe-limits controller --control-mode mit --approach-once --max-joint-speed 3.0
+    inputs:
+      tick: dora/timer/millis/20
+      master_state: master/state
+    outputs:
+      - state
+
+  - id: safety_clip
+    path: python
+    args: -u safety_clip.py --limits controller
+    inputs:
+      state: master/state
+    outputs:
+      - master_state
+
+  - id: mujoco
+    path: mujoco_sim
+    args: --config ../sim_basic_motion/simulator.yaml
+    inputs:
+      tick: dora/timer/millis/20
+      robot_0/master_state: safety_clip/master_state
+    outputs:
+      - proprio_state
+      - sim_status
+
+  - id: sim_viewer   # 可选：在桌面窗口实时显示仿真从臂；终端没有 DISPLAY 时只打印提示
+    path: python
+    args: -u sim_viewer.py
+    inputs:
+      state: mujoco/proprio_state
+
+  - id: recorder
+    path: python
+    args: -u state_recorder.py --output validation_output/homomorphic_real.jsonl --seconds 90
+    inputs:
+      master: master/state
+      follower: follower/state
+      sim: mujoco/proprio_state
